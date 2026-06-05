@@ -54,10 +54,12 @@ namespace LilaBloom.Controllers
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("Id,FechaCreacion,FechaActualizacion,Nombre,Descripcion")] Estado estado)
+        public async Task<IActionResult> Create([Bind("Id,Nombre,Descripcion")] Estado estado)
         {
             if (ModelState.IsValid)
             {
+                estado.FechaCreacion = DateTime.UtcNow;
+                estado.FechaActualizacion = DateTime.UtcNow;
                 _context.Add(estado);
                 await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
@@ -86,7 +88,7 @@ namespace LilaBloom.Controllers
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("Id,FechaCreacion,FechaActualizacion,Nombre,Descripcion")] Estado estado)
+        public async Task<IActionResult> Edit(int id, [Bind("Id,Nombre,Descripcion")] Estado estado)
         {
             if (id != estado.Id)
             {
@@ -97,7 +99,15 @@ namespace LilaBloom.Controllers
             {
                 try
                 {
-                    _context.Update(estado);
+                    var estadoDb = await _context.Estados.FindAsync(id);
+                    if (estadoDb == null)
+                    { 
+                        return NotFound();
+                    }
+                    estadoDb.Nombre = estado.Nombre;
+                    estadoDb.Descripcion = estado.Descripcion;
+                    estadoDb.FechaActualizacion = DateTime.UtcNow;
+                    _context.Update(estadoDb);
                     await _context.SaveChangesAsync();
                 }
                 catch (DbUpdateConcurrencyException)
